@@ -1,454 +1,298 @@
-\# StockPilot AI – Intelligent Inventory Management \& Demand Forecasting
+# StockPilot AI
+### Intelligent Inventory Management & Demand Forecasting
 
+StockPilot AI is a full-stack inventory intelligence platform designed to help businesses manage products, track sales, monitor stock levels, analyze business performance, and make informed inventory replenishment decisions.
 
+**Built with:** Python, FastAPI, Streamlit, Supabase PostgreSQL, Scikit-learn, and Plotly.
 
-An AI-powered inventory intelligence platform that helps businesses manage products, track sales, monitor stock levels, forecast product demand, and make data-driven replenishment decisions.
+---
 
+## Key Features
 
+- **Inventory Management:** Add, view, update, and delete products.
+- **Sales Management:** Record sales and automatically update stock.
+- **Sales Analytics:** Analyze daily revenue, product-wise sales, and transactions.
+- **Low-Stock Alerts:** Identify products requiring replenishment.
+- **Demand Forecasting:** Generate experimental ML-based demand predictions.
+- **Smart Reorder Recommendations:** Calculate target stock and suggested reorder quantities.
+- **Authentication:** Supabase registration and login with JWT-based authentication.
+- **Role-Based Access:** Separate Admin and Staff permissions.
+- **Interactive Dashboard:** Visualize inventory and business metrics.
 
-\## Overview
+## Technology Stack
 
-
-
-StockPilot AI is a full-stack inventory management application built using Python, FastAPI, Streamlit, Supabase PostgreSQL, and Machine Learning.
-
-
-
-The platform combines inventory tracking, sales analytics, demand forecasting, and automated reorder recommendations in a unified dashboard.
-
-
-
-\## Key Features
-
-
-
-\- \*\*Inventory Management:\*\* Add, view, update, and delete products.
-
-\- \*\*Sales Management:\*\* Record sales and automatically update inventory.
-
-\- \*\*Low-Stock Alerts:\*\* Identify products that require replenishment.
-
-\- \*\*Demand Forecasting:\*\* Generate experimental ML-based demand predictions.
-
-\- \*\*Smart Reorder Recommendations:\*\* Calculate suggested replenishment quantities.
-
-\- \*\*Inventory Analytics:\*\* Monitor inventory value, product counts, and stock levels.
-
-\- \*\*Interactive Dashboard:\*\* Visualize inventory and business metrics.
-
-\- \*\*REST API:\*\* Backend services built using FastAPI.
-
-
-
-\## Technology Stack
-
-
-
-| Component | Technologies |
-
+| Component | Technology |
 |---|---|
-
 | Frontend | Streamlit |
-
 | Backend | Python, FastAPI |
-
 | Database | Supabase PostgreSQL |
-
-| Data Validation | Pydantic |
-
+| Authentication | Supabase Auth, JWT |
+| Validation | Pydantic |
 | Machine Learning | Scikit-learn, Random Forest |
-
 | Data Processing | Pandas, NumPy |
-
 | Visualization | Plotly |
-
+| Testing | Pytest, pytest-cov |
 | API Server | Uvicorn |
-
 | Version Control | Git, GitHub |
+---
 
-
-
-\## System Architecture
-
-
+## System Architecture
 
 ```text
-
-&#x20;            USER
-
-&#x20;              |
-
-&#x20;              v
-
-&#x20;      STREAMLIT FRONTEND
-
-&#x20;              |
-
-&#x20;              v
-
-&#x20;         FASTAPI BACKEND
-
-&#x20;              |
-
-&#x20;      +-------+--------+
-
-&#x20;      |                |
-
-&#x20;      v                v
-
-&#x20;SUPABASE DATABASE   ML SERVICES
-
-&#x20;      |                |
-
-&#x20;      v                v
-
-&#x20;Products \& Sales   Demand Forecasting
-
-&#x20;      |                |
-
-&#x20;      +-------+--------+
-
-&#x20;              |
-
-&#x20;              v
-
-&#x20;     REORDER RECOMMENDATIONS
-
-&#x20;              |
-
-&#x20;              v
-
-&#x20;      INVENTORY DASHBOARD
-
+                    USER
+                      |
+                      v
+              STREAMLIT FRONTEND
+                      |
+                      v
+                FASTAPI BACKEND
+                      |
+          +-----------+-----------+
+          |           |           |
+          v           v           v
+      SUPABASE     AUTH &       ML SERVICES
+      DATABASE     RBAC             |
+          |           |             |
+          v           v             v
+      Products    Admin/Staff   Demand Forecasting
+      Sales       Permissions   Reorder Logic
+          |           |             |
+          +-----------+-------------+
+                      |
+                      v
+             INVENTORY ANALYTICS
+                      |
+                      v
+             REORDER RECOMMENDATIONS
 ```
 
-
-
-\## Project Structure
-
-
+## Project Structure
 
 ```text
-
 StockPilot-AI/
-
-│
-
-├── backend/
-
-│   └── app/
-
-│       ├── main.py
-
-│       ├── schemas.py
-
-│       └── database.py
-
-│
-
-├── frontend/
-
-│   └── app.py
-
-│
-
-├── ml/
-
-│   ├── models/
-
-│   ├── notebooks/
-
-│   └── src/
-
-│       ├── demand\_forecasting.py
-
-│       ├── forecast\_service.py
-
-│       └── reorder\_service.py
-
-│
-
-├── datasets/
-
-│   ├── raw/
-
-│   └── processed/
-
-│
-
-├── docs/
-
-│   └── architecture/
-
-│
-
-├── .gitignore
-
-└── README.md
-
+|
+|-- backend/
+|   |-- app/
+|       |-- main.py
+|       |-- schemas.py
+|       |-- database.py
+|       |-- auth.py
+|       |-- auth_routes.py
+|
+|-- frontend/
+|   |-- app.py
+|
+|-- ml/
+|   |-- models/
+|   |-- notebooks/
+|   |-- src/
+|       |-- demand_forecasting.py
+|       |-- forecast_service.py
+|       |-- reorder_service.py
+|
+|-- datasets/
+|   |-- raw/
+|   |-- processed/
+|
+|-- tests/
+|   |-- test_api.py
+|   |-- test_auth.py
+|   |-- test_auth_routes.py
+|   |-- test_forecast_service.py
+|   |-- test_products.py
+|   |-- test_reorder.py
+|   |-- test_sales.py
+|
+|-- docs/
+|   |-- screenshots/
+|
+|-- requirements.txt
+|-- .gitignore
+|-- README.md
 ```
 
+---
+---
 
+## API Endpoints
 
-\## Backend API Endpoints
-
-
+StockPilot AI provides REST APIs through FastAPI.
 
 | Method | Endpoint | Description |
-
 |---|---|---|
+| GET | `/` | API welcome |
+| GET | `/health` | Check API health |
+| POST | `/auth/register` | Register a user |
+| POST | `/auth/login` | Authenticate a user |
+| GET | `/auth/me` | Get current user details |
+| GET | `/products` | List products |
+| POST | `/products` | Add a product |
+| GET | `/products/{product_id}` | Get product details |
+| PUT | `/products/{product_id}` | Update a product |
+| DELETE | `/products/{product_id}` | Delete a product |
+| POST | `/sales` | Record a sale |
+| GET | `/sales` | View sales transactions |
+| GET | `/sales/analytics` | Retrieve sales analytics |
+| POST | `/forecast/demand` | Generate demand forecast |
 
-| GET | / | API welcome |
+**Interactive API Documentation:** `http://127.0.0.1:8001/docs`
 
-| GET | /health | Health check |
+## Authentication and Role-Based Access Control
 
-| POST | /products | Add product |
+- User registration and login are handled through Supabase Authentication.
+- JWT tokens are used to authenticate API requests.
+- **Admin:** Can add, update, and delete products.
+- **Staff:** Can view inventory, record sales, and access analytics.
+- User roles are stored in a dedicated Supabase `user_roles` table.
+- Backend authorization checks enforce role-based permissions.
 
-| GET | /products | Get products |
+---
+---
 
-| GET | /products/{product\_id} | Get product details |
+## Installation and Setup
 
-| PUT | /products/{product\_id} | Update product |
-
-| DELETE | /products/{product\_id} | Delete product |
-
-| GET | /products/alerts/low-stock | Low-stock alerts |
-
-| POST | /products/{product\_id}/restock | Restock product |
-
-| POST | /sales | Record sale |
-
-| GET | /sales | Sales history |
-
-| GET | /sales/analytics | Sales analytics |
-
-| GET | /dashboard/inventory | Inventory analytics |
-
-| POST | /forecast/demand | Forecast demand |
-
-| GET | /products/{product\_id}/reorder-recommendation | Reorder recommendation |
-
-
-
-\## Installation and Setup
-
-
-
-\### 1. Clone the repository
-
-
+### 1. Clone the Repository
 
 ```bash
-
 git clone https://github.com/Anu25102005/StockPilot-AI.git
-
 cd StockPilot-AI
-
 ```
 
-
-
-\### 2. Create a virtual environment
-
-
+### 2. Create a Virtual Environment
 
 ```bash
-
 python -m venv venv
-
 ```
 
-
-
-\### 3. Activate the environment
-
-
-
-Windows PowerShell:
-
-
+Activate it in Windows PowerShell:
 
 ```powershell
-
-.\\venv\\Scripts\\Activate.ps1
-
+.\venv\Scripts\Activate.ps1
 ```
 
-
-
-\### 4. Install dependencies
-
-
-
-Install the project dependencies listed in your requirements file, if available:
-
-
+### 3. Install Dependencies
 
 ```bash
-
 pip install -r requirements.txt
-
 ```
 
+### 4. Configure Environment Variables
 
+Create a `.env` file in the project root directory:
 
-\### 5. Configure environment variables
+```env
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_SECRET_KEY=your_backend_secret_key
+```
 
+Configure your Supabase project and required database tables before running the application.
 
+**Important:** Never commit your `.env` file or expose your secret keys.
 
-Create a `.env` file in the project root.
+### 5. Start the FastAPI Backend
 
-
-
-Configure your Supabase project URL and backend secret key using the environment variable names expected by `backend/app/database.py`.
-
-
-
-Never upload `.env` or secret keys to GitHub.
-
-
-
-\### 6. Start the backend
-
-
+Open a terminal in the project directory:
 
 ```bash
-
 python -m uvicorn backend.app.main:app --reload --port 8001
-
 ```
 
+Backend: `http://127.0.0.1:8001`
 
+API Documentation: `http://127.0.0.1:8001/docs`
 
-Backend:
+### 6. Start the Streamlit Frontend
 
-
-
-http://127.0.0.1:8001
-
-
-
-\### 7. Open API documentation
-
-
-
-http://127.0.0.1:8001/docs
-
-
-
-\### 8. Start the frontend
-
-
-
-Open a second terminal:
-
-
+Open a second terminal, activate the virtual environment, and run:
 
 ```bash
-
-python -m streamlit run frontend/app.py
-
+streamlit run frontend/app.py
 ```
 
+Frontend: `http://localhost:8501`
 
+Keep both terminals running while using the application.
 
-Frontend:
+---
+---
 
+## Testing
 
+Automated tests are implemented using Pytest and pytest-cov.
 
-http://localhost:8501
+Run the test suite with coverage:
 
+```bash
+python -m pytest tests --cov=backend --cov=ml --cov-report=term-missing --cov-report=html
+```
 
+### Latest Test Results
 
-\## Machine Learning
+| Metric | Result |
+|---|---:|
+| Total tests | 61 |
+| Passed | 61 |
+| Failed | 0 |
+| Overall code coverage | 92% |
 
+An HTML coverage report is generated in the `htmlcov/` directory.
 
+## Machine Learning and Forecasting
 
-The project includes a Random Forest-based demand forecasting module.
+StockPilot AI includes an experimental demand forecasting module built using Scikit-learn and Random Forest.
 
+- Uses historical sales information and product-related features.
+- Generates estimated future product demand.
+- Supports inventory planning and replenishment decisions.
+- Reorder recommendations use a separate rule-based approach based on sales activity and stock thresholds.
 
+**Note:** The forecasting model is experimental and has been evaluated using a small demonstration dataset. Its predictions should not be treated as production-grade forecasts. Further validation with larger, real-world sales datasets is required.
 
-The model uses historical sales-related features to generate future demand estimates.
+---
+---
 
+## Application Screenshots
 
+### 1. Dashboard
+![StockPilot AI Dashboard](docs/screenshots/dashboard.png)
 
-The forecasts and reorder recommendations are experimental and currently use a small synthetic dataset. They require validation with real historical business data before production use.
+### 2. Product Management
+![Product Management](docs/screenshots/products.png)
 
+### 3. Sales Analytics
+![Sales Analytics](docs/screenshots/sales.png)
 
+### 4. Demand Forecasting
+![Demand Forecasting](docs/screenshots/forecast.png)
 
-\## Future Enhancements
+### 5. Reorder Recommendations
+![Reorder Recommendations](docs/screenshots/reorder.png)
 
+---
+---
 
+## Deployment Status
 
-\- Improve forecasting using larger real-world sales datasets.
+- Application currently runs locally.
+- Backend and frontend have been tested in a local development environment.
+- Cloud deployment is planned.
 
-\- Add user authentication and role-based access.
+**Live Demo:** Not deployed yet.
 
-\- Implement automated purchase order generation.
+## Future Enhancements
 
-\- Add real-time inventory notifications.
+- Improve forecasting with larger real-world datasets.
+- Add automated purchase order generation.
+- Implement email and low-stock notifications.
+- Deploy the application to a cloud platform.
+- Add application monitoring and performance optimization.
 
-\- Improve model evaluation and forecasting accuracy.
+## Author
 
-\- Deploy the application to a cloud platform.
+**Anu A **
 
+Computer Science and Engineering Student
 
+- GitHub: [Anu25102005](https://github.com/Anu25102005)
 
-\## Project Status
-
-
-
-Core frontend, backend, inventory management, sales operations, demand forecasting, and reorder recommendation modules have been implemented and tested locally.
-
-\## 📸 Application Screenshots
-
-
-
-\### 1. Dashboard
-
-!\[StockPilot AI Dashboard](docs/screenshots/dashboard.png)
-
-
-
-\### 2. Product Management
-
-!\[Product Management](docs/screenshots/products.png)
-
-
-
-\### 3. Sales Management
-
-!\[Sales Management](docs/screenshots/sales.png)
-
-
-
-\### 4. Demand Forecasting
-
-!\[Demand Forecasting](docs/screenshots/forecast.png)
-
-
-
-\### 5. Reorder Recommendations
-
-!\[Reorder Recommendations](docs/screenshots/reorder.png)## Author
-
-
-
-\*\*Anu\*\*
-
-
-
-Computer Science and Engineering  
-
-GitHub: https://github.com/Anu25102005
-
-
-
-\---
-
-
-
-\*StockPilot AI – Turning inventory data into smarter business decisions.\*
-
-
-
+---
