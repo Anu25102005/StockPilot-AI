@@ -23,3 +23,7 @@ class Sale(BaseModel):
     unit_price: float = Field(gt=0)
 class Restock(BaseModel):
     quantity: int = Field(gt=0)
+class DemandForecastRequest(BaseModel):
+    product_name: str
+    last_sales: int = Field(ge=0)
+    days: int = Field(default=7, ge=1, le=30)

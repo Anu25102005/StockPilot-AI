@@ -1,7 +1,9 @@
-
+from ml.src.reorder_service import recommend_reorder
 from fastapi import FastAPI, HTTPException
 from backend.app.schemas import Product, ProductUpdate, Sale, Restock
 from backend.app.database import supabase
+from backend.app.schemas import DemandForecastRequest
+from ml.src.forecast_service import predict_demand
 
 app = FastAPI(
     title="StockPilot AI",
@@ -372,5 +374,56 @@ def get_inventory_dashboard():
             "healthy_stock_products": healthy_stock_count
         }
 
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+@app.post("/forecast/demand")
+def forecast_product_demand(request: DemandForecastRequest):
+    try:
+        return predict_demand(
+            product_name=request.product_name,
+            last_sales=request.last_sales,
+            days=request.days
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+@app.get("/products/{product_id}/reorder-recommendation")
+def get_reorder_recommendation(product_id: int):
+    try:
+        response = (
+            supabase.table("products")
+            .select("*")
+            .eq("product_id", product_id)
+            .execute()
+        )
+
+        if not response.data:
+            raise HTTPException(
+                status_code=404,
+                detail="Product not found"
+            )
+
+        product = response.data[0]
+
+        forecast = predict_demand(
+            product_name=product["product_name"],
+            last_sales=16,
+            days=7
+        )
+
+        predicted_demand = forecast["total_predicted_demand"]
+
+        return {
+            "product_name": product["product_name"],
+            **recommend_reorder(
+                current_stock=product["current_stock"],
+                reorder_level=product["reorder_level"],
+                predicted_demand=predicted_demand
+            )
+        }
+
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
