@@ -400,7 +400,13 @@ The forecasts and reorder recommendations are experimental and currently use a s
 
 Core frontend, backend, inventory management, sales operations, demand forecasting, and reorder recommendation modules have been implemented and tested locally.
 
+\## 📸 Application Screenshots
 
+
+
+\### Dashboard
+
+!\[StockPilot AI Dashboard](docs/screenshots/dashboard.png)
 
 \## Author
 
