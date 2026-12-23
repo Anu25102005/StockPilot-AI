@@ -9,3 +9,11 @@ __pycache__/
 
 # Machine learning generated files
 *.joblib
+
+# Test and coverage files
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Backup files
+*_backup.py

@@ -1,9 +1,21 @@
-from ml.src.reorder_service import recommend_reorder
-from fastapi import FastAPI, HTTPException
-from backend.app.schemas import Product, ProductUpdate, Sale, Restock
+
+from fastapi import FastAPI, HTTPException, Depends
+
+from backend.app.schemas import (
+    Product,
+    ProductUpdate,
+    Sale,
+    Restock,
+    DemandForecastRequest
+)
+
 from backend.app.database import supabase
-from backend.app.schemas import DemandForecastRequest
+from backend.app.auth import get_current_user, require_admin
+from backend.app.auth_routes import router as auth_router
+
+from ml.src.reorder_service import recommend_reorder
 from ml.src.forecast_service import predict_demand
+
 
 app = FastAPI(
     title="StockPilot AI",
@@ -11,6 +23,10 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.include_router(auth_router)
+
+
+# ---------------- HOME & HEALTH ----------------
 
 @app.get("/")
 def home():
@@ -28,12 +44,19 @@ def health_check():
     }
 
 
+# ---------------- PRODUCT MANAGEMENT ----------------
+
 @app.post("/products")
-def add_product(product: Product):
+def add_product(
+    product: Product,
+    current_user: dict = Depends(require_admin)
+):
     try:
-        response = supabase.table("products").insert(
-            product.model_dump()
-        ).execute()
+        response = (
+            supabase.table("products")
+            .insert(product.model_dump())
+            .execute()
+        )
 
         return {
             "message": "Product added successfully",
@@ -45,9 +68,15 @@ def add_product(product: Product):
 
 
 @app.get("/products")
-def get_products():
+def get_products(
+    current_user: dict = Depends(get_current_user)
+):
     try:
-        response = supabase.table("products").select("*").execute()
+        response = (
+            supabase.table("products")
+            .select("*")
+            .execute()
+        )
 
         return {
             "total_products": len(response.data),
@@ -58,9 +87,10 @@ def get_products():
         raise HTTPException(status_code=500, detail=str(e))
 
 
-
 @app.get("/products/alerts/low-stock")
-def get_low_stock_products():
+def get_low_stock_products(
+    current_user: dict = Depends(get_current_user)
+):
     try:
         response = (
             supabase.table("products")
@@ -93,8 +123,40 @@ def get_low_stock_products():
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.get("/products/{product_id}")
+def get_product(
+    product_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    try:
+        response = (
+            supabase.table("products")
+            .select("*")
+            .eq("product_id", product_id)
+            .execute()
+        )
+
+        if not response.data:
+            raise HTTPException(
+                status_code=404,
+                detail="Product not found"
+            )
+
+        return response.data[0]
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.put("/products/{product_id}")
-def update_product(product_id: int, product: ProductUpdate):
+def update_product(
+    product_id: int,
+    product: ProductUpdate,
+    current_user: dict = Depends(require_admin)
+):
     try:
         response = (
             supabase.table("products")
@@ -121,33 +183,11 @@ def update_product(product_id: int, product: ProductUpdate):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-
-@app.get("/products/{product_id}")
-def get_product(product_id: int):
-    try:
-        response = (
-            supabase.table("products")
-            .select("*")
-            .eq("product_id", product_id)
-            .execute()
-        )
-
-        if not response.data:
-            raise HTTPException(
-                status_code=404,
-                detail="Product not found"
-            )
-
-        return response.data[0]
-
-    except HTTPException:
-        raise
-
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
 @app.delete("/products/{product_id}")
-def delete_product(product_id: int):
+def delete_product(
+    product_id: int,
+    current_user: dict = Depends(require_admin)
+):
     try:
         response = (
             supabase.table("products")
@@ -173,10 +213,15 @@ def delete_product(product_id: int):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
+# ---------------- SALES MANAGEMENT ----------------
+
 @app.post("/sales")
-def record_sale(sale: Sale):
+def record_sale(
+    sale: Sale,
+    current_user: dict = Depends(get_current_user)
+):
     try:
-        # Check whether the product exists
         product_response = (
             supabase.table("products")
             .select("*")
@@ -192,17 +237,14 @@ def record_sale(sale: Sale):
 
         product = product_response.data[0]
 
-        # Check available stock
         if sale.quantity_sold > product["current_stock"]:
             raise HTTPException(
                 status_code=400,
                 detail="Insufficient stock"
             )
 
-        # Calculate total sales amount
         total_amount = sale.quantity_sold * sale.unit_price
 
-        # Record sale
         sale_data = {
             "product_id": sale.product_id,
             "quantity_sold": sale.quantity_sold,
@@ -216,8 +258,9 @@ def record_sale(sale: Sale):
             .execute()
         )
 
-        # Reduce available stock
-        new_stock = product["current_stock"] - sale.quantity_sold
+        new_stock = (
+            product["current_stock"] - sale.quantity_sold
+        )
 
         supabase.table("products").update(
             {"current_stock": new_stock}
@@ -235,26 +278,64 @@ def record_sale(sale: Sale):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
+
 @app.get("/sales")
-def get_sales():
+def get_sales(
+    current_user: dict = Depends(get_current_user)
+):
     try:
-        response = (
+        # Fetch sales transactions
+        sales_response = (
             supabase.table("sales")
             .select("*")
             .order("sale_date", desc=True)
             .execute()
         )
 
+        # Fetch product information
+        products_response = (
+            supabase.table("products")
+            .select("product_id, product_name")
+            .execute()
+        )
+
+        # Create product ID to name mapping
+        product_lookup = {
+            product["product_id"]: product["product_name"]
+            for product in products_response.data
+        }
+
+        # Attach product names to sales records
+        sales = []
+
+        for sale in sales_response.data:
+
+            sale_record = dict(sale)
+
+            sale_record["product_name"] = product_lookup.get(
+                sale["product_id"],
+                "Deleted Product"
+            )
+
+            sales.append(sale_record)
+
         return {
-            "total_sales": len(response.data),
-            "sales": response.data
+            "total_sales": len(sales),
+            "sales": sales
         }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
 
 @app.get("/sales/analytics")
-def get_sales_analytics():
+def get_sales_analytics(
+    current_user: dict = Depends(get_current_user)
+):
     try:
         response = (
             supabase.table("sales")
@@ -288,12 +369,18 @@ def get_sales_analytics():
         }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) 
-    
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ---------------- RESTOCK MANAGEMENT ----------------
+
 @app.post("/products/{product_id}/restock")
-def restock_product(product_id: int, restock: Restock):
+def restock_product(
+    product_id: int,
+    restock: Restock,
+    current_user: dict = Depends(get_current_user)
+):
     try:
-        # Check whether the product exists
         response = (
             supabase.table("products")
             .select("*")
@@ -309,16 +396,13 @@ def restock_product(product_id: int, restock: Restock):
 
         product = response.data[0]
 
-        # Calculate updated stock
-        new_stock = product["current_stock"] + restock.quantity
-
-        # Update product stock
-        update_response = (
-            supabase.table("products")
-            .update({"current_stock": new_stock})
-            .eq("product_id", product_id)
-            .execute()
+        new_stock = (
+            product["current_stock"] + restock.quantity
         )
+
+        supabase.table("products").update(
+            {"current_stock": new_stock}
+        ).eq("product_id", product_id).execute()
 
         return {
             "message": "Stock restocked successfully",
@@ -334,8 +418,14 @@ def restock_product(product_id: int, restock: Restock):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ---------------- INVENTORY DASHBOARD ----------------
+
 @app.get("/dashboard/inventory")
-def get_inventory_dashboard():
+def get_inventory_dashboard(
+    current_user: dict = Depends(get_current_user)
+):
     try:
         response = (
             supabase.table("products")
@@ -376,21 +466,39 @@ def get_inventory_dashboard():
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ---------------- DEMAND FORECASTING ----------------
+
 @app.post("/forecast/demand")
-def forecast_product_demand(request: DemandForecastRequest):
+def forecast_product_demand(
+    request: DemandForecastRequest,
+    current_user: dict = Depends(get_current_user)
+):
     try:
         return predict_demand(
             product_name=request.product_name,
             last_sales=request.last_sales,
             days=request.days
         )
+
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+
+# ---------------- AI REORDER RECOMMENDATION ----------------
+
 @app.get("/products/{product_id}/reorder-recommendation")
-def get_reorder_recommendation(product_id: int):
+def get_reorder_recommendation(
+    product_id: int,
+    current_user: dict = Depends(get_current_user)
+):
     try:
+        # Fetch product details
         response = (
             supabase.table("products")
             .select("*")
@@ -406,24 +514,37 @@ def get_reorder_recommendation(product_id: int):
 
         product = response.data[0]
 
-        forecast = predict_demand(
-            product_name=product["product_name"],
-            last_sales=16,
-            days=7
+        # Fetch sales history for this product
+        sales_response = (
+            supabase.table("sales")
+            .select("quantity_sold, sale_date")
+            .eq("product_id", product_id)
+            .order("sale_date", desc=True)
+            .execute()
         )
 
-        predicted_demand = forecast["total_predicted_demand"]
+        recent_sales = sales_response.data or []
+
+        # Generate recommendation using actual sales
+        recommendation = recommend_reorder(
+            current_stock=product["current_stock"],
+            reorder_level=product["reorder_level"],
+            recent_sales=recent_sales,
+            forecast_days=7
+        )
 
         return {
+            "product_id": product_id,
             "product_name": product["product_name"],
-            **recommend_reorder(
-                current_stock=product["current_stock"],
-                reorder_level=product["reorder_level"],
-                predicted_demand=predicted_demand
-            )
+            **recommendation
         }
 
     except HTTPException:
         raise
+
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print("REORDER RECOMMENDATION ERROR:", repr(e))
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to generate reorder recommendation."
+        )
