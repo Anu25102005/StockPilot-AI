@@ -404,11 +404,33 @@ Core frontend, backend, inventory management, sales operations, demand forecasti
 
 
 
-\### Dashboard
+\### 1. Dashboard
 
 !\[StockPilot AI Dashboard](docs/screenshots/dashboard.png)
 
-\## Author
+
+
+\### 2. Product Management
+
+!\[Product Management](docs/screenshots/products.png)
+
+
+
+\### 3. Sales Management
+
+!\[Sales Management](docs/screenshots/sales.png)
+
+
+
+\### 4. Demand Forecasting
+
+!\[Demand Forecasting](docs/screenshots/forecast.png)
+
+
+
+\### 5. Reorder Recommendations
+
+!\[Reorder Recommendations](docs/screenshots/reorder.png)## Author
 
 
 
