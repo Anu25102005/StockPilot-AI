@@ -253,22 +253,38 @@ StockPilot AI includes an experimental demand forecasting module built using Sci
 
 ## Application Screenshots
 
-### 1. Dashboard
-![StockPilot AI Dashboard](docs/screenshots/dashboard.png)
+StockPilot AI provides six workspaces for managing inventory operations and analyzing business performance.
+
+### 1. Inventory Dashboard
+Displays inventory KPIs, stock distribution, inventory value, and low-stock product summaries.
+
+![Inventory Dashboard](docs/screenshots/dashboard.png)
 
 ### 2. Product Management
+Manage product information, monitor stock quantities, and maintain inventory records.
+
 ![Product Management](docs/screenshots/products.png)
 
-### 3. Sales Analytics
-![Sales Analytics](docs/screenshots/sales.png)
+### 3. Sales Management
+Record customer sales and automatically update available inventory quantities.
 
-### 4. Demand Forecasting
+![Sales Management](docs/screenshots/sales.png)
+
+### 4. Sales Analytics
+Analyze revenue trends, product-wise sales performance, and transaction history.
+
+![Sales Analytics](docs/screenshots/analytics.png)
+
+### 5. Demand Forecasting
+View experimental machine learning-based product demand predictions.
+
 ![Demand Forecasting](docs/screenshots/forecast.png)
 
-### 5. Reorder Recommendations
+### 6. Reorder Recommendations
+Identify products requiring replenishment and review suggested reorder quantities.
+
 ![Reorder Recommendations](docs/screenshots/reorder.png)
 
----
 ---
 
 ## Deployment Status

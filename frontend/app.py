@@ -432,7 +432,7 @@ with st.sidebar:
 
     st.caption("ACCOUNT")
 
-    st.write(user_email)
+    st.write("Account: Active")
     st.write(f"Role: {user_role.upper()}")
 
     st.divider()
