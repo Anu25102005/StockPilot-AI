@@ -1,0 +1,11 @@
+# Environment variables and secrets
+.env
+.env.*
+
+# Python virtual environment
+venv/
+__pycache__/
+*.pyc
+
+# Machine learning generated files
+*.joblib
