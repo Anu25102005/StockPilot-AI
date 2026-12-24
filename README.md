@@ -289,11 +289,21 @@ Identify products requiring replenishment and review suggested reorder quantitie
 
 ## Deployment Status
 
-- Application currently runs locally.
-- Backend and frontend have been tested in a local development environment.
-- Cloud deployment is planned.
+StockPilot AI is deployed using Render and Streamlit Community Cloud.
 
-**Live Demo:** Not deployed yet.
+- **Frontend:** [Launch StockPilot AI](https://stockpilot-ai-xopks4gaxmwvyh3bsd4g46.streamlit.app/)
+- **Backend:** [FastAPI Backend](https://stockpilot-ai-backend-zmlg.onrender.com/)
+- **API Documentation:** [Swagger UI](https://stockpilot-ai-backend-zmlg.onrender.com/docs)
+- **Source Code:** [GitHub Repository](https://github.com/Anu25102005/StockPilot-AI)
+
+### Deployment Architecture
+
+- Frontend hosted on Streamlit Community Cloud.
+- FastAPI backend hosted on Render.
+- Supabase PostgreSQL used for database management and authentication.
+- Machine learning model used for experimental demand forecasting.
+
+**Note:** The Render free-tier service may spin down after inactivity, resulting in a delay when the backend receives its first request.
 
 ## Future Enhancements
 
