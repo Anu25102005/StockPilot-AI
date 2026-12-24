@@ -1,4 +1,5 @@
 
+import os
 import streamlit as st
 import requests
 import pandas as pd
@@ -15,7 +16,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-API_URL = "http://127.0.0.1:8001"
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8001")
 
 
 # ==========================================
@@ -1470,3 +1471,6 @@ elif page == "Reorder Recommendations":
             st.info(
                 "Add products before generating recommendations."
             )
+
+
+
